@@ -2,6 +2,13 @@ import { Notice } from "obsidian";
 import { DiscordIpcClient } from "./discordIpc";
 import type { PresenceButton, PresenceSettings } from "./types";
 
+const DISCORD_FIELD_MAX_LENGTH = 128;
+
+function truncateField(value: string): string {
+	if (value.length <= DISCORD_FIELD_MAX_LENGTH) return value;
+	return value.slice(0, DISCORD_FIELD_MAX_LENGTH - 1) + "…";
+}
+
 export class RpcManager {
 	private client: DiscordIpcClient | null = null;
 	private _connected = false;
@@ -70,8 +77,8 @@ export class RpcManager {
 
 		this.client
 			.setActivity({
-				details,
-				state,
+				details: truncateField(details),
+				state: truncateField(state),
 				timestamps: { start: startTimestamp },
 				assets: {
 					large_image: swapImages ? modeKey : "obsidian",
